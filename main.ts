@@ -45,6 +45,11 @@ function validate(text: string): string[] {
   if (trimmed.length === 0) problems.push("entry is empty or only white space");
   if (text !== trimmed) problems.push("entry has leading or trailing white space");
   if (/[\r\n]/.test(text)) problems.push("entry spans more than one line");
+  if (/ {2,}/.test(text)) problems.push("entry contains a double space");
+  const endings = (trimmed.match(/[.!?]+(?=\s|$)/g) ?? []).length;
+  if (endings !== 1) {
+    problems.push(`entry must be one tight joke sentence, found ${endings} sentence endings`);
+  }
   const count = graphemeLength(text);
   if (count < MIN_CHARS) problems.push(`entry is ${count} chars, below the ${MIN_CHARS}-char floor`);
   if (count > MAX_CHARS) problems.push(`entry is ${count} chars, over the ${MAX_CHARS}-char gate`);
@@ -80,6 +85,8 @@ function selfTest(): void {
   expectInvalid("A joke about a cat asleep on a warm roof.", "off-subject text");
   expectInvalid("Office joke without an ending mark", "missing final punctuation");
   expectInvalid("  Padded office joke.  ", "padded text");
+  expectInvalid("My manager  loves the office.", "double space");
+  expectInvalid("The office is quiet. Too quiet, says my manager.", "two sentences");
 }
 
 function main(): void {
